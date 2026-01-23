@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.notouchhaptictracker">
+
+    <!-- Permissions -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.BODY_SENSORS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Wear OS feature -->
+    <uses-feature android:name="android.hardware.type.watch" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault">
+
+        <!-- Mark as standalone Wear app -->
+        <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="true" />
+
+        <activity
+            android:name=".presentation.MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Optional: Background service for scheduled prompts -->
+        <service
+            android:name=".presentation.MoodPromptService"
+            android:exported="false" />
+
+        <!-- Optional: Broadcast receiver for scheduled alarms -->
+        <receiver
+            android:name=".presentation.PromptAlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.example.notouchhaptictracker.PROMPT_MOOD" />
+                <action android:name="com.example.notouchhaptictracker.PROMPT_STRESS" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>
