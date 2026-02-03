@@ -36,12 +36,8 @@ class MoodPromptService : Service() {
         Log.d(TAG, "Service started with action: ${intent?.action}")
 
         when (intent?.action) {
-            ACTION_PROMPT_MOOD -> {
-                triggerMoodPrompt(intent.getBooleanExtra(EXTRA_OPEN_APP, true))
-            }
-            ACTION_PROMPT_STRESS -> {
-                triggerStressPrompt(intent.getBooleanExtra(EXTRA_OPEN_APP, true))
-            }
+            ACTION_PROMPT_MOOD -> triggerPrompt(true, intent.getBooleanExtra(EXTRA_OPEN_APP, true))
+            ACTION_PROMPT_STRESS -> triggerPrompt(false, intent.getBooleanExtra(EXTRA_OPEN_APP, true))
             else -> {
                 Log.w(TAG, "Unknown action: ${intent?.action}")
                 stopSelf()
@@ -51,52 +47,29 @@ class MoodPromptService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun triggerMoodPrompt(openApp: Boolean) {
+    private fun triggerPrompt(isMood: Boolean, openApp: Boolean) {
         serviceJob = serviceScope.launch {
-            hapticManager.vibrateMoodQuery()
-            delay(1000)
+            if (isMood) hapticManager.vibrateMoodQuery() else hapticManager.vibrateStressQuery()
+            delay(if (isMood) 1000L else 1200L)
 
             if (openApp) {
-                launchApp(QueryType.MOOD)
+                val launchIntent = Intent(this@MoodPromptService, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    putExtra("query_type", if (isMood) "MOOD" else "STRESS")
+                }
+                startActivity(launchIntent)
             }
 
             stopSelf()
         }
     }
 
-    private fun triggerStressPrompt(openApp: Boolean) {
-        serviceJob = serviceScope.launch {
-            hapticManager.vibrateStressQuery()
-            delay(1200)
-
-            if (openApp) {
-                launchApp(QueryType.STRESS)
-            }
-
-            stopSelf()
-        }
-    }
-
-    private fun launchApp(queryType: QueryType) {
-        val launchIntent = Intent(this, MoodTrackerActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra("query_type", queryType.name)
-        }
-        startActivity(launchIntent)
-    }
-
-    override fun onBind(intent: Intent?): IBinder? {
-        return null
-    }
+    override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
         super.onDestroy()
         serviceJob?.cancel()
         serviceScope.cancel()
         Log.d(TAG, "Service destroyed")
-    }
-
-    enum class QueryType {
-        MOOD, STRESS
     }
 }

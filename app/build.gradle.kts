@@ -52,6 +52,11 @@ dependencies {
     implementation(libs.wear.tooling.preview)
     implementation(libs.activity.compose)
     implementation(libs.core.splashscreen)
+
+    // Health Services for HR on Samsung watches
+    implementation("androidx.health:health-services-client:1.0.0-rc02")
+    implementation("com.google.guava:guava:31.1-android")
+
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.ui.test.junit4)
     debugImplementation(libs.ui.tooling)

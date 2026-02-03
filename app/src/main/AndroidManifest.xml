@@ -6,7 +6,11 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.BODY_SENSORS" />
+    <uses-permission android:name="android.permission.BODY_SENSORS_BACKGROUND" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
 
     <!-- Wear OS feature -->
     <uses-feature android:name="android.hardware.type.watch" />
@@ -34,12 +38,18 @@
             </intent-filter>
         </activity>
 
-        <!-- Optional: Background service for scheduled prompts -->
+        <!-- Background sensor logging service -->
+        <service
+            android:name=".presentation.SensorLoggingService"
+            android:exported="false"
+            android:foregroundServiceType="health" />
+
+        <!-- Background service for scheduled prompts -->
         <service
             android:name=".presentation.MoodPromptService"
             android:exported="false" />
 
-        <!-- Optional: Broadcast receiver for scheduled alarms -->
+        <!-- Broadcast receiver for scheduled alarms -->
         <receiver
             android:name=".presentation.PromptAlarmReceiver"
             android:exported="false">
